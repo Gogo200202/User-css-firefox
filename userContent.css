@@ -19,9 +19,7 @@
      2. Custom Firefox logo
      3. Top sites / shortcuts
      4. Clock widget (full-width hero clock)
-     5. Weather widget (borderless single line)
-     6. Logo and weather on one shared top line
-     7. Reduced-motion overrides
+     5. Reduced-motion overrides
    ========================================================================== */
 
 @-moz-document url("about:home"), url("about:newtab") {
@@ -301,229 +299,6 @@
   }
 
   /* ========================================
-     WEATHER WIDGET — borderless single line
-  ======================================== */
-
-  /* Keep only the content: no card fill, border, radius or shadow. */
-  .nova-enabled .weather-widget {
-    inline-size: 100% !important;
-    max-inline-size: 100% !important;
-    min-inline-size: 0 !important;
-    block-size: auto !important;
-    padding: 0 !important;
-    background: transparent !important;
-    border: 0 !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
-    transition: none !important;
-
-    /* Put every piece of information in one row. */
-    display: flex !important;
-    flex-direction: row !important;
-    flex-wrap: nowrap !important;
-    align-items: center !important;
-
-    /* Push the whole weather line to the right side of the screen, opposite
-       the logo, instead of centering it. */
-    justify-content: flex-end !important;
-    font-size: 1rem !important;
-
-    /* Keep it 24px off the right edge, like the logo on the left. */
-    padding-inline-end: var(--space-xlarge) !important;
-
-    /* Then nudge the whole line a little further left: a relative offset
-       that moves it visibly without reflowing the grid. */
-    position: relative !important;
-    inset-inline-start: -1.5rem !important;
-  }
-
-  /* No fill or shadow on hover / keyboard focus either. */
-  .nova-enabled .weather-widget:is(:hover, :focus-within) {
-    background: transparent !important;
-    border-color: transparent !important;
-    box-shadow: none !important;
-  }
-
-  /* Flatten the layout wrappers so their children can share the row. */
-  .nova-enabled .weather-widget .widget-title-bar,
-  .nova-enabled .weather-widget .weather-container,
-  .nova-enabled .weather-widget .weather-conditions-view,
-  .nova-enabled .weather-widget .weather-info-column {
-    display: contents !important;
-  }
-
-  /* City name first, small and unobtrusive. */
-  .nova-enabled .weather-widget .widget-title-bar .widget-title h3 {
-    margin: 0 !important;
-    font-size: 0.9rem !important;
-    font-weight: 400 !important;
-    color: var(--text-color-deemphasized) !important;
-    white-space: nowrap !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-    max-inline-size: 12ch !important;
-  }
-
-  /* The forecast link becomes the inline weather group. */
-  .nova-enabled .weather-widget .weather-info-link {
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    gap: 0.5em !important;
-    inline-size: auto !important;
-    max-inline-size: 100% !important;
-    min-inline-size: 0 !important;
-    color: inherit !important;
-  }
-
-  /* Remove the colored rounded box behind the weather icon. */
-  .nova-enabled .weather-widget .weather-icon-column {
-    padding: 0 !important;
-    background: none !important;
-    border: 0 !important;
-    border-radius: 0 !important;
-  }
-
-  /* Weather icon: compact, sized to match the text line. */
-  .nova-enabled .weather-widget .weather-icon-column .weather-icon {
-    inline-size: 1.6rem !important;
-    block-size: auto !important;
-  }
-
-  /* Temperature plus high / low share one baseline. */
-  .nova-enabled .weather-widget .weather-info-row {
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    gap: 0.45em !important;
-  }
-
-  /* Temperature: the main value, slightly larger and bolder. */
-  .nova-enabled .weather-widget .temperature-unit {
-    font-size: 1.3rem !important;
-    font-weight: 600 !important;
-    line-height: 1 !important;
-  }
-
-  /* High / low temperatures: small and close to the current value. */
-  .nova-enabled .weather-widget .high-low-row {
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    align-self: center !important;
-    margin: 0 !important;
-    gap: 0.3em !important;
-    font-size: 0.8rem !important;
-  }
-
-  /* Drop the built-in gap after the high value. */
-  .nova-enabled .weather-widget .high-low-row .high-temperature {
-    margin-inline-end: 0 !important;
-  }
-
-  /* Condition text (e.g. "Partly cloudy"): small, dimmed, single line.
-     The small-weather skin normally hides it, so we reveal it and give it a
-     width cap with an ellipsis fallback. */
-  .nova-enabled .weather-widget .weather-info-description {
-    margin: 0 !important;
-    font-size: 0.85rem !important;
-    color: var(--text-color-deemphasized) !important;
-    white-space: nowrap !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-    max-inline-size: 14ch !important;
-    /* The small-widget skin visually hides this text; show it again. */
-    clip-path: none !important;
-    position: static !important;
-    inline-size: auto !important;
-    block-size: auto !important;
-  }
-
-  /* Forecast strip and provider line would add extra lines; hide them. */
-  .nova-enabled .weather-widget .forecast-row,
-  .nova-enabled .weather-widget .forecast-footer,
-  .nova-enabled .weather-widget .sponsored-text,
-  .nova-enabled .weather-widget .today-forecast {
-    display: none !important;
-  }
-
-  /* If the forecast is re-enabled later, its tiles are not boxes either. */
-  .nova-enabled .weather-widget .forecast-row-items li {
-    background: transparent !important;
-    border: 0 !important;
-    border-radius: 0 !important;
-    padding: 0 !important;
-  }
-
-  /* Keep the weather menu out of the line; show it on hover / focus. */
-  .nova-enabled
-    .weather-widget
-    .widget-title-bar
-    .weather-context-menu-wrapper {
-    position: absolute !important;
-    inset-block-start: 0 !important;
-    inset-inline-end: 0 !important;
-    opacity: 0 !important;
-    pointer-events: none !important;
-    z-index: 2 !important;
-  }
-
-  /* Reveal the menu only while the widget is hovered or keyboard-focused. */
-  .nova-enabled
-    .weather-widget:is(:hover, :focus-within)
-    .weather-context-menu-wrapper {
-    opacity: 1 !important;
-    pointer-events: auto !important;
-  }
-
-  /* Give the one-line weather widget the full row width so its content
-     never spills past the grid and creates a horizontal scrollbar. The
-     clipped overflow also hides the empty strip left behind by the -1.5rem
-     relative nudge, so it cannot re-introduce a scrollbar. */
-  .widgets-container .widget-wrapper[data-widget-id="weather"] {
-    grid-column: 1 / -1 !important;
-    grid-row: auto !important;
-    min-inline-size: 0 !important;
-    max-inline-size: 100% !important;
-    align-self: center !important;
-    display: flex !important;
-    align-items: center !important;
-    overflow-x: clip !important;
-  }
-
-  /* ========================================
-     LOGO AND WEATHER — one shared top line
-  ======================================== */
-
-  /* Make the weather line the reference point both elements align to. */
-  .nova-enabled .weather-widget {
-    anchor-name: --weather-line;
-  }
-
-  /* Take the logo out of the left sidebar flow and line it up vertically with
-     the weather line, but keep it at the far left of the screen. The weather
-     itself is pushed to the far right, so the two sit on the same level. */
-  .nova-enabled .sidebar-inline-start .logo-and-wordmark-wrapper {
-    position: absolute !important;
-    position-anchor: --weather-line !important;
-
-    /* Top edge = vertical center of the weather line; translate pulls the
-       logo up by half its own height so the centers agree. */
-    inset-block-start: anchor(center) !important;
-    translate: 0 -50% !important;
-    /* Keep the logo at the page's left padding, not at the weather line. */
-    inset-inline-start: var(--space-xlarge) !important;
-
-    margin: 0 !important;
-    z-index: 3 !important;
-  }
-
-  /* Its built-in bottom margin would throw off the vertical centering. */
-  .nova-enabled .logo-and-wordmark-wrapper .logo-and-wordmark {
-    margin-block-end: 0 !important;
-  }
-
-  /* ========================================
      REDUCED MOTION
   ======================================== */
 
@@ -541,5 +316,165 @@
       transition: none !important;
       transform: none !important;
     }
+  }
+
+  /* =================================
+   WEATHER WIDGET - CLEAN HORIZONTAL
+   ================================= */
+
+  /* Main widget */
+
+  /* Fix weather widget position and horizontal overflow */
+  .sidebar-inline-end {
+    position: relative !important;
+    right: 12px !important;
+    transform: none !important;
+    margin: 0 !important;
+  }
+  html,
+  body {
+    overflow-x: hidden !important;
+  }
+  .weather-widget {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 12px !important;
+
+    padding: 0 !important;
+    margin: 0 !important;
+
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+
+    position: relative !important;
+
+    margin: 0 !important;
+
+    position: relative !important;
+    left: -60px !important;
+    width: calc(100% + 10px) !important;
+    max-width: none !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Make title and menu part of the same row */
+  .weather-widget .widget-title-bar {
+    display: contents !important;
+  }
+
+  .weather-widget .widget-title {
+    display: flex !important;
+    align-items: center !important;
+    flex: 0 0 auto !important;
+  }
+
+  .weather-widget .newtab-widget-title {
+    margin: 0 !important;
+    padding: 0 !important;
+    white-space: nowrap !important;
+  }
+
+  /* Remove the weather container's separate layout */
+  .weather-widget .weather-container,
+  .weather-widget .weather-conditions-view {
+    display: contents !important;
+  }
+
+  /* Weather information link */
+  .weather-widget .weather-info-link {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 7px !important;
+
+    padding: 0 !important;
+    margin: 0 !important;
+
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+
+    text-decoration: none !important;
+    white-space: nowrap !important;
+  }
+
+  /* Weather icon */
+  .weather-widget .weather-icon-column {
+    display: flex !important;
+    align-items: center !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* Temperature and description */
+  .weather-widget .weather-info-column {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 8px !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* Current temperature + high/low */
+  .weather-widget .weather-info-row {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 6px !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .weather-widget .high-low-row {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 5px !important;
+  }
+
+  /* Weather description */
+  .weather-widget .weather-info-description {
+    display: block !important;
+    white-space: nowrap !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* Context menu */
+  .weather-widget .weather-context-menu-wrapper {
+    display: flex !important;
+    align-items: center !important;
+    flex: 0 0 auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* Remove sponsored footer */
+  .weather-widget .forecast-footer {
+    display: none !important;
+  }
+
+  /* Remove backgrounds and borders from widget elements */
+  .weather-widget,
+  .weather-widget .widget-title-bar,
+  .weather-widget .weather-container,
+  .weather-widget .weather-conditions-view,
+  .weather-widget .weather-info-column,
+  .weather-widget .weather-info-row {
+    background-color: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  /* Prevent unnecessary wrapping */
+  .weather-widget * {
+    box-sizing: border-box;
   }
 }

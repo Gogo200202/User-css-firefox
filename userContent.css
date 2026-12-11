@@ -1,14 +1,31 @@
+/* ==========================================================================
+   Firefox New Tab / Home page — userContent.css
+   --------------------------------------------------------------------------
+   This sheet only touches the content pages named in the @-moz-document rule
+   below (about:newtab and about:home). Browser chrome (tabs, URL bar, sidebars)
+   belongs in userChrome.css instead.
+
+   Most declarations use !important on purpose: the page's own "author" CSS
+   normally beats user styles, so the overrides need extra weight to win.
+
+   Sections in this file:
+     1. Global settings
+     2. Custom Firefox logo
+     3. Top sites / shortcuts
+     4. Clock widget (full-width hero clock)
+     5. Weather widget (borderless single line)
+     6. Logo and weather on one shared top line
+   ========================================================================== */
 
 @-moz-document url("about:home"), url("about:newtab") {
-
   /* ========================================
      GLOBAL SETTINGS
   ======================================== */
 
   :root {
+    /* Accent color used by default widget controls / highlights. */
     --color-accent-primary: none !important;
   }
-
 
   /* ========================================
      CUSTOM FIREFOX LOGO
@@ -99,16 +116,14 @@
     }
   }
 
-
   /* ========================================
      PERSONALIZATION BUTTON
   ======================================== */
 
   /* Hide the customize button */
-  .personalizeButtonWrapper {
+  /* .personalizeButtonWrapper {
     display: none;
-  }
-
+  } */
 
   /* ========================================
      TOP SITES / SHORTCUTS
@@ -135,9 +150,370 @@
   }
 
   /* Remove shortcut background on hover, focus and active */
-  .top-sites-list:not(.dnd-active)
-  .top-site-outer:is(.active, :focus, :hover) {
+  .top-sites-list:not(.dnd-active) .top-site-outer:is(.active, :focus, :hover) {
     background: none !important;
   }
 
+  /* ========================================
+     CLOCK WIDGET — full-width hero clock
+  ======================================== */
+
+  /* The widget row is capped to the centered content width by default.
+     Remove the cap and bleed it past the container padding so it can
+     really reach both screen edges. */
+  .nova-enabled .content-full-width {
+    max-inline-size: none !important;
+    inline-size: auto !important;
+    justify-self: stretch !important;
+    margin-inline: calc(-1 * var(--space-xlarge)) !important;
+  }
+
+  /* Hide the "Widgets" heading and its expand/collapse arrow. */
+  .nova-enabled .widgets-title-container .widgets-title-heading h1,
+  .nova-enabled .widgets-title-container #toggle-widgets-size-button {
+    display: none !important;
+  }
+
+  /* Rows must size to the widget instead of staying 62.5px tall. */
+  .nova-enabled .widgets-container {
+    grid-auto-rows: auto !important;
+  }
+
+  /* The clock normally spans 4 of the 75px columns. Span all of them. */
+  .widgets-container .widget-wrapper[data-widget-id="clocks"] {
+    grid-column: 1 / -1 !important;
+    grid-row: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* The card itself: edge-to-edge, transparent, tall, content centered. */
+  .nova-enabled .clocks-widget {
+    inline-size: 100% !important;
+    block-size: clamp(260px, 50vh, 520px) !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    color: #fff !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: center !important;
+    transition: none !important;
+  }
+
+  /* Keep the transparent background on hover / focus. */
+  .nova-enabled .clocks-widget:hover,
+  .nova-enabled .clocks-widget:focus-within {
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+  }
+
+  /* Center the single clock row inside the card. */
+  .nova-enabled .clocks-widget .clocks-list {
+    inline-size: 100% !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 0 !important;
+    padding: 0 !important;
+    transform: none !important;
+  }
+
+  /* Stack the clock content vertically, centered, filling the card width. */
+  .nova-enabled .clocks-widget .clocks-row {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    inline-size: 100% !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    /* Let the meta below position against the whole card, not the row. */
+    position: static !important;
+  }
+
+  /* City + time zone stay visible at the bottom edge of the clock card. */
+  .nova-enabled .clocks-widget .clocks-meta {
+    display: flex !important;
+    position: absolute !important;
+    inset-inline: 0 !important;
+    inset-block-end: clamp(1.25rem, 5vh, 2.5rem) !important;
+    justify-content: center !important;
+    align-items: baseline !important;
+    pointer-events: none !important;
+    font-family: Arial, sans-serif !important;
+  }
+
+  /* City and time zone sit side by side on one shared baseline. */
+  .nova-enabled .clocks-widget .clocks-label {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: baseline !important;
+    justify-content: center !important;
+    gap: 0.6em !important;
+  }
+
+  /* City name: normal-size white text. */
+  .nova-enabled .clocks-widget .clocks-city {
+    font-size: 1rem !important;
+    font-weight: 400 !important;
+    color: rgba(255, 255, 255, 0.9) !important;
+    white-space: nowrap !important;
+  }
+
+  /* Time zone: smaller and dimmer, so it reads as secondary to the city. */
+  .nova-enabled .clocks-widget .clocks-timezone {
+    font-size: 0.9rem !important;
+    color: rgba(255, 255, 255, 0.6) !important;
+    white-space: nowrap !important;
+  }
+
+  /* Keep only the hover edit/remove buttons hidden. */
+  .nova-enabled .clocks-widget .clocks-row-actions {
+    display: none !important;
+  }
+
+  /* Big centered time: Arial, white, no background. */
+  .nova-enabled .clocks-widget .clocks-time {
+    font-family: Arial, sans-serif !important;
+    font-size: clamp(3rem, 12vw, 9rem) !important;
+    font-weight: 400 !important;
+    line-height: 1 !important;
+    color: #fff !important;
+    text-align: center !important;
+    align-self: center !important;
+  }
+
+  /* ========================================
+     WEATHER WIDGET — borderless single line
+  ======================================== */
+
+  /* Keep only the content: no card fill, border, radius or shadow. */
+  .nova-enabled .weather-widget {
+    inline-size: 100% !important;
+    max-inline-size: 100% !important;
+    min-inline-size: 0 !important;
+    block-size: auto !important;
+    height: auto !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    transition: none !important;
+
+    /* Put every piece of information in one row. */
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+
+    /* Push the whole weather line to the right side of the screen, opposite
+       the logo, instead of centering it. */
+    justify-content: flex-end !important;
+    /* gap: 0.55em !important; */
+    font-size: 1rem !important;
+
+    /* Keep it 24px off the right edge, like the logo on the left. */
+    padding-inline-end: var(--space-xlarge) !important;
+
+    /* Then nudge the whole line a little further left, the same way as
+       before: a relative offset that moves it visibly without reflowing. */
+    position: relative !important;
+    inset-inline-start: -1.5rem !important;
+  }
+
+  /* No fill or shadow on hover / keyboard focus either. */
+  .nova-enabled .weather-widget:hover,
+  .nova-enabled .weather-widget:focus-within {
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+  }
+
+  /* Flatten the layout wrappers so their children can share the row. */
+  .nova-enabled .weather-widget .widget-title-bar,
+  .nova-enabled .weather-widget .weather-container,
+  .nova-enabled .weather-widget .weather-conditions-view,
+  .nova-enabled .weather-widget .weather-info-column {
+    display: contents !important;
+  }
+
+  /* City name first, small and unobtrusive. */
+  .nova-enabled .weather-widget .widget-title-bar .widget-title h3 {
+    margin: 0 !important;
+    font-size: 0.9rem !important;
+    font-weight: 400 !important;
+    color: var(--text-color-deemphasized) !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    max-inline-size: 12ch !important;
+  }
+
+  /* The forecast link becomes the inline weather group. */
+  .nova-enabled .weather-widget .weather-info-link {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 0.5em !important;
+    inline-size: auto !important;
+    width: auto !important;
+    max-inline-size: 100% !important;
+    min-inline-size: 0 !important;
+    color: inherit !important;
+  }
+
+  /* Remove the colored rounded box behind the weather icon. */
+  .nova-enabled .weather-widget .weather-icon-column {
+    padding: 0 !important;
+    background: none !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+  }
+
+  /* Weather icon: compact, sized to match the text line. */
+  .nova-enabled .weather-widget .weather-icon-column .weather-icon {
+    inline-size: 1.6rem !important;
+    block-size: auto !important;
+    width: 1.6rem !important;
+    height: auto !important;
+  }
+
+  /* Temperature plus high / low share one baseline. */
+  .nova-enabled .weather-widget .weather-info-row {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 0.45em !important;
+  }
+
+  /* Temperature: the main value, slightly larger and bolder. */
+  .nova-enabled .weather-widget .temperature-unit {
+    font-size: 1.3rem !important;
+    font-weight: 600 !important;
+    line-height: 1 !important;
+  }
+
+  /* High / low temperatures: small and close to the current value. */
+  .nova-enabled .weather-widget .high-low-row {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    align-self: center !important;
+    margin: 0 !important;
+    gap: 0.3em !important;
+    font-size: 0.8rem !important;
+  }
+
+  /* Drop the built-in gap after the high value. */
+  .nova-enabled .weather-widget .high-low-row .high-temperature {
+    margin-inline-end: 0 !important;
+  }
+
+  /* Condition text (e.g. "Partly cloudy"): small, dimmed, single line.
+     The small-weather skin normally hides it, so we reveal it and give it a
+     width cap with an ellipsis fallback. */
+  .nova-enabled .weather-widget .weather-info-description {
+    margin: 0 !important;
+    font-size: 0.85rem !important;
+    color: var(--text-color-deemphasized) !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    max-inline-size: 14ch !important;
+    /* The small-widget skin visually hides this text; show it again. */
+    clip-path: none !important;
+    position: static !important;
+    inline-size: auto !important;
+    block-size: auto !important;
+    width: auto !important;
+    height: auto !important;
+  }
+
+  /* Forecast strip and provider line would add extra lines; hide them. */
+  .nova-enabled .weather-widget .forecast-row,
+  .nova-enabled .weather-widget .forecast-footer,
+  .nova-enabled .weather-widget .sponsored-text,
+  .nova-enabled .weather-widget .today-forecast {
+    display: none !important;
+  }
+
+  /* If the forecast is re-enabled later, its tiles are not boxes either. */
+  .nova-enabled .weather-widget .forecast-row-items li {
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* Keep the weather menu out of the line; show it on hover / focus. */
+  .nova-enabled
+    .weather-widget
+    .widget-title-bar
+    .weather-context-menu-wrapper {
+    position: absolute !important;
+    inset-block-start: 0 !important;
+    inset-inline-end: 0 !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    z-index: 2 !important;
+  }
+
+  /* Reveal the menu only while the widget is hovered or keyboard-focused. */
+  .nova-enabled .weather-widget:hover .weather-context-menu-wrapper,
+  .nova-enabled .weather-widget:focus-within .weather-context-menu-wrapper {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
+
+  /* Give the one-line weather widget the full row width so its content
+     never spills past the grid and creates a horizontal scrollbar. The
+     clipped overflow also hides the empty strip left behind by the -1.5rem
+     relative nudge, so it cannot re-introduce a scrollbar. */
+  .widgets-container .widget-wrapper[data-widget-id="weather"] {
+    grid-column: 1 / -1 !important;
+    grid-row: auto !important;
+    min-inline-size: 0 !important;
+    max-inline-size: 100% !important;
+    align-self: center !important;
+    display: flex !important;
+    align-items: center !important;
+    overflow-x: clip !important;
+  }
+
+  /* ========================================
+     LOGO AND WEATHER — one shared top line
+  ======================================== */
+
+  /* Make the weather line the reference point both elements align to. */
+  .nova-enabled .weather-widget {
+    anchor-name: --weather-line;
+  }
+
+  /* Take the logo out of the left sidebar flow and line it up vertically with
+     the weather line, but keep it at the far left of the screen. The weather
+     itself is pushed to the far right, so the two sit on the same level. */
+  .nova-enabled .sidebar-inline-start .logo-and-wordmark-wrapper {
+    position: absolute !important;
+    position-anchor: --weather-line !important;
+
+    /* Top edge = vertical center of the weather line; translate pulls the
+       logo up by half its own height so the centers agree. */
+    inset-block-start: anchor(center) !important;
+    translate: 0 -50% !important;
+    /* Keep the logo at the page's left padding, not at the weather line. */
+    inset-inline-start: var(--space-xlarge) !important;
+
+    margin: 0 !important;
+    z-index: 3 !important;
+  }
+
+  /* Its built-in bottom margin would throw off the vertical centering. */
+  .nova-enabled .logo-and-wordmark-wrapper .logo-and-wordmark {
+    margin-block-end: 0 !important;
+  }
 }

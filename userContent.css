@@ -5,8 +5,14 @@
    below (about:newtab and about:home). Browser chrome (tabs, URL bar, sidebars)
    belongs in userChrome.css instead.
 
-   Most declarations use !important on purpose: the page's own "author" CSS
-   normally beats user styles, so the overrides need extra weight to win.
+   Most declarations use !important on purpose: these are user-origin styles,
+   and the page's own "author" CSS normally wins over them. !important is what
+   lets a user sheet override a built-in page here (unlike in a normal site
+   stylesheet, where @layer would be the cleaner tool).
+
+   Layout uses logical properties (inline/block) so the sheet keeps working in
+   RTL and vertical writing modes. The one physical `width` is deliberate: the
+   typewriter animation drives it with @keyframes.
 
    Sections in this file:
      1. Global settings
@@ -15,6 +21,7 @@
      4. Clock widget (full-width hero clock)
      5. Weather widget (borderless single line)
      6. Logo and weather on one shared top line
+     7. Reduced-motion overrides
    ========================================================================== */
 
 @-moz-document url("about:home"), url("about:newtab") {
@@ -23,7 +30,9 @@
   ======================================== */
 
   :root {
-    /* Accent color used by default widget controls / highlights. */
+    /* Sentinel, not a colour: when this is substituted into a colour
+       declaration the declaration becomes invalid and falls back to its
+       default, which suppresses the default accent highlights. */
     --color-accent-primary: none !important;
   }
 
@@ -31,17 +40,16 @@
      CUSTOM FIREFOX LOGO
   ======================================== */
 
-  /* Main logo container */
+  /* Main logo container: fixed footprint, no built-in artwork or text. */
   .logo-and-wordmark {
     position: relative !important;
-    width: 340px !important;
-    height: 110px !important;
+    inline-size: 340px !important;
+    block-size: 110px !important;
 
-    /* Remove original background */
+    /* Remove the original background (this also clears background-image). */
     background: none !important;
-    background-image: none !important;
 
-    /* Hide original text */
+    /* Hide the original text, but keep the box for the custom artwork. */
     color: transparent !important;
     font-size: 0 !important;
   }
@@ -51,17 +59,17 @@
     visibility: hidden !important;
   }
 
-  /* Display custom logo image */
+  /* Display custom logo image. */
   .logo-and-wordmark::before {
     content: "" !important;
     position: absolute !important;
 
-    left: 0 !important;
-    top: 50% !important;
-    transform: translateY(-50%) !important;
+    inset-inline-start: 0 !important;
+    inset-block-start: 50% !important;
+    translate: 0 -50% !important;
 
-    width: 110px !important;
-    height: 110px !important;
+    inline-size: 110px !important;
+    block-size: 110px !important;
 
     background-image: url("./logo.png") !important;
     background-repeat: no-repeat !important;
@@ -71,14 +79,14 @@
     visibility: visible !important;
   }
 
-  /* Display animated Firefox wordmark */
+  /* Display animated Firefox wordmark. */
   .logo-and-wordmark::after {
     content: "Firefox" !important;
     position: absolute !important;
 
-    left: 125px !important;
-    top: 50% !important;
-    transform: translateY(-50%) !important;
+    inset-inline-start: 125px !important;
+    inset-block-start: 50% !important;
+    translate: 0 -50% !important;
 
     font-size: 42px !important;
     font-weight: 700 !important;
@@ -88,8 +96,9 @@
     white-space: nowrap !important;
 
     overflow: hidden !important;
+    /* width stays physical because the keyframes animate width. */
     width: 0;
-    border-right: 3px solid white;
+    border-inline-end: 3px solid white;
 
     visibility: visible !important;
 
@@ -129,27 +138,27 @@
      TOP SITES / SHORTCUTS
   ======================================== */
 
-  /* Move shortcuts row lower */
+  /* Move shortcuts row lower. */
   .ds-top-sites {
-    margin-top: 60% !important;
+    margin-block-start: 60% !important;
   }
 
-  /* Remove tile background, border and shadow */
+  /* Remove tile background, border and shadow. */
   .tile {
-    background-color: rgba(0, 0, 0, 0) !important;
+    background-color: transparent !important;
     box-shadow: none !important;
-    height: auto !important;
-    border: none !important;
+    block-size: auto !important;
+    border: 0 !important;
   }
 
-  /* Enlarge shortcut icons on hover */
+  /* Enlarge shortcut icons on hover. */
   .top-site-outer:hover {
-    width: auto;
+    inline-size: auto;
     transition: transform 0.2s !important;
     transform: scale(1.5) !important;
   }
 
-  /* Remove shortcut background on hover, focus and active */
+  /* Remove shortcut background on hover, focus and active. */
   .top-sites-list:not(.dnd-active) .top-site-outer:is(.active, :focus, :hover) {
     background: none !important;
   }
@@ -189,6 +198,11 @@
 
   /* The card itself: edge-to-edge, transparent, tall, content centered. */
   .nova-enabled .clocks-widget {
+    /* Local colour tokens so the clock reads from one palette. */
+    --hero-fg: #fff;
+    --hero-fg-soft: rgb(255 255 255 / 0.9);
+    --hero-fg-dim: rgb(255 255 255 / 0.6);
+
     inline-size: 100% !important;
     block-size: clamp(260px, 50vh, 520px) !important;
     padding: 0 !important;
@@ -196,7 +210,7 @@
     border: 0 !important;
     border-radius: 0 !important;
     box-shadow: none !important;
-    color: #fff !important;
+    color: var(--hero-fg) !important;
     display: flex !important;
     flex-direction: column !important;
     justify-content: center !important;
@@ -205,8 +219,7 @@
   }
 
   /* Keep the transparent background on hover / focus. */
-  .nova-enabled .clocks-widget:hover,
-  .nova-enabled .clocks-widget:focus-within {
+  .nova-enabled .clocks-widget:is(:hover, :focus-within) {
     background: transparent !important;
     border-color: transparent !important;
     box-shadow: none !important;
@@ -256,18 +269,18 @@
     gap: 0.6em !important;
   }
 
-  /* City name: normal-size white text. */
+  /* City name: normal-size, near-solid white text. */
   .nova-enabled .clocks-widget .clocks-city {
     font-size: 1rem !important;
     font-weight: 400 !important;
-    color: rgba(255, 255, 255, 0.9) !important;
+    color: var(--hero-fg-soft) !important;
     white-space: nowrap !important;
   }
 
   /* Time zone: smaller and dimmer, so it reads as secondary to the city. */
   .nova-enabled .clocks-widget .clocks-timezone {
     font-size: 0.9rem !important;
-    color: rgba(255, 255, 255, 0.6) !important;
+    color: var(--hero-fg-dim) !important;
     white-space: nowrap !important;
   }
 
@@ -282,7 +295,7 @@
     font-size: clamp(3rem, 12vw, 9rem) !important;
     font-weight: 400 !important;
     line-height: 1 !important;
-    color: #fff !important;
+    color: var(--hero-fg) !important;
     text-align: center !important;
     align-self: center !important;
   }
@@ -297,7 +310,6 @@
     max-inline-size: 100% !important;
     min-inline-size: 0 !important;
     block-size: auto !important;
-    height: auto !important;
     padding: 0 !important;
     background: transparent !important;
     border: 0 !important;
@@ -314,21 +326,19 @@
     /* Push the whole weather line to the right side of the screen, opposite
        the logo, instead of centering it. */
     justify-content: flex-end !important;
-    /* gap: 0.55em !important; */
     font-size: 1rem !important;
 
     /* Keep it 24px off the right edge, like the logo on the left. */
     padding-inline-end: var(--space-xlarge) !important;
 
-    /* Then nudge the whole line a little further left, the same way as
-       before: a relative offset that moves it visibly without reflowing. */
+    /* Then nudge the whole line a little further left: a relative offset
+       that moves it visibly without reflowing the grid. */
     position: relative !important;
     inset-inline-start: -1.5rem !important;
   }
 
   /* No fill or shadow on hover / keyboard focus either. */
-  .nova-enabled .weather-widget:hover,
-  .nova-enabled .weather-widget:focus-within {
+  .nova-enabled .weather-widget:is(:hover, :focus-within) {
     background: transparent !important;
     border-color: transparent !important;
     box-shadow: none !important;
@@ -361,7 +371,6 @@
     align-items: center !important;
     gap: 0.5em !important;
     inline-size: auto !important;
-    width: auto !important;
     max-inline-size: 100% !important;
     min-inline-size: 0 !important;
     color: inherit !important;
@@ -379,8 +388,6 @@
   .nova-enabled .weather-widget .weather-icon-column .weather-icon {
     inline-size: 1.6rem !important;
     block-size: auto !important;
-    width: 1.6rem !important;
-    height: auto !important;
   }
 
   /* Temperature plus high / low share one baseline. */
@@ -430,8 +437,6 @@
     position: static !important;
     inline-size: auto !important;
     block-size: auto !important;
-    width: auto !important;
-    height: auto !important;
   }
 
   /* Forecast strip and provider line would add extra lines; hide them. */
@@ -464,8 +469,9 @@
   }
 
   /* Reveal the menu only while the widget is hovered or keyboard-focused. */
-  .nova-enabled .weather-widget:hover .weather-context-menu-wrapper,
-  .nova-enabled .weather-widget:focus-within .weather-context-menu-wrapper {
+  .nova-enabled
+    .weather-widget:is(:hover, :focus-within)
+    .weather-context-menu-wrapper {
     opacity: 1 !important;
     pointer-events: auto !important;
   }
@@ -515,5 +521,25 @@
   /* Its built-in bottom margin would throw off the vertical centering. */
   .nova-enabled .logo-and-wordmark-wrapper .logo-and-wordmark {
     margin-block-end: 0 !important;
+  }
+
+  /* ========================================
+     REDUCED MOTION
+  ======================================== */
+
+  /* Honour the OS "reduce motion" setting: show the wordmark fully instead
+     of typing it, and drop the shortcut hover zoom. */
+  @media (prefers-reduced-motion: reduce) {
+    .logo-and-wordmark::after {
+      animation: none !important;
+      /* Match the keyframes' physical width so the full word shows. */
+      width: 7ch !important;
+      border-inline-end-color: transparent !important;
+    }
+
+    .top-site-outer:hover {
+      transition: none !important;
+      transform: none !important;
+    }
   }
 }

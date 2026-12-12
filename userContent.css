@@ -34,6 +34,12 @@
     --color-accent-primary: none !important;
   }
 
+  .nova-outer-wrapper {
+    background-image: url("./bg.gif");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
   /* ========================================
      CUSTOM FIREFOX LOGO
   ======================================== */
@@ -43,6 +49,7 @@
     position: relative !important;
     inline-size: 340px !important;
     block-size: 110px !important;
+    top: 35px !important;
 
     /* Remove the original background (this also clears background-image). */
     background: none !important;
@@ -403,6 +410,7 @@
 
   /* Weather icon */
   .weather-widget .weather-icon-column {
+    background-color: transparent !important;
     display: flex !important;
     align-items: center !important;
     margin: 0 !important;
